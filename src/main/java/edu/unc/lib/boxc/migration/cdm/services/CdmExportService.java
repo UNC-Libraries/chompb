@@ -17,6 +17,7 @@ import edu.unc.lib.boxc.migration.cdm.util.ProjectPropertiesSerialization;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
@@ -144,13 +145,13 @@ public class CdmExportService {
             JsonParser parser = mapper.getFactory().createParser(body);
             if (parser.nextToken() != JsonToken.START_OBJECT) {
                 throw new MigrationException("Unexpected response from EAD to CDM API for EAD ID " + eadId +
-                        "\nIt must be a JSON object, please check the response.");
+                        "\nIt must be a JSON object. Response: " + StringUtils.substring(body, 0, 1000));
             }
             ObjectNode rootNode = mapper.readTree(parser);
             var jsonArray = rootNode.get("metadata");
             if (jsonArray == null || !jsonArray.isArray()) {
                 throw new MigrationException("Unexpected response from EAD to CDM API for EAD ID " + eadId +
-                        "\nJSON value must be a JSON array, please check the response.");
+                        "\nJSON value must be a JSON array. Response: " + StringUtils.substring(body, 0, 1000));
             }
             for (JsonNode jsonNode : jsonArray) {
                 ObjectNode entryNode = (ObjectNode) jsonNode;
